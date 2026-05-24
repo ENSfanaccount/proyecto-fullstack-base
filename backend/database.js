@@ -16,14 +16,14 @@ function inicializarDB() {
   const count = db.prepare('SELECT COUNT(*) as total FROM usuarios').get();
   if (count.total === 0) {
     db.prepare("INSERT INTO usuarios (usuario, password) VALUES (?, ?)")
-      .run('admin', '1234');
+      .run('felix', '5678');
   }
 
   db.exec(`
-    CREATE TABLE IF NOT EXISTS productos (
+    CREATE TABLE IF NOT EXISTS carros (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      nombre      TEXT    NOT NULL,
-      descripcion TEXT,
+      marca      TEXT    NOT NULL,
+      modelo     TEXT,
       precio      REAL    NOT NULL
     );
   `);

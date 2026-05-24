@@ -22,34 +22,34 @@ app.post('/api/login', (req, res) => {
 });
 
 // CRUD
-app.get('/api/productos',     (req, res) => res.json(db.prepare('SELECT * FROM productos').all()));
-app.get('/api/productos/:id', (req, res) => {
-  const r = db.prepare('SELECT * FROM productos WHERE id = ?').get(req.params.id);
+app.get('/api/carros',     (req, res) => res.json(db.prepare('SELECT * FROM carros').all()));
+app.get('/api/carros/:id', (req, res) => {
+  const r = db.prepare('SELECT * FROM carros WHERE id = ?').get(req.params.id);
   if (!r) return res.status(404).json({ error: 'No encontrado.' });
   res.json(r);
 });
-app.post('/api/productos', (req, res) => {
-  const { nombre, descripcion, precio } = req.body;
-  if (!nombre || precio === undefined)
-    return res.status(400).json({ error: 'Nombre y precio son requeridos.' });
-  const result = db.prepare('INSERT INTO productos (nombre, descripcion, precio) VALUES (?, ?, ?)')
-                   .run(nombre, descripcion || '', precio);
-  res.status(201).json({ id: result.lastInsertRowid, nombre, descripcion, precio });
+app.post('/api/carros', (req, res) => {
+  const { marca, modelo, precio } = req.body;
+  if (!marca || precio === undefined)
+    return res.status(400).json({ error: 'marca y precio son requeridos.' });
+  const result = db.prepare('INSERT INTO carros (marca, modelo, precio) VALUES (?, ?, ?)')
+                   .run(marca, modelo || '', precio);
+  res.status(201).json({ id: result.lastInsertRowid, marca, modelo, precio });
 });
-app.put('/api/productos/:id', (req, res) => {
-  const { nombre, descripcion, precio } = req.body;
+app.put('/api/carros/:id', (req, res) => {
+  const { marca, modelo, precio } = req.body;
   const { id } = req.params;
-  if (!db.prepare('SELECT id FROM productos WHERE id = ?').get(id))
+  if (!db.prepare('SELECT id FROM carros WHERE id = ?').get(id))
     return res.status(404).json({ error: 'No encontrado.' });
-  db.prepare('UPDATE productos SET nombre=?, descripcion=?, precio=? WHERE id=?')
-    .run(nombre, descripcion || '', precio, id);
-  res.json({ id: Number(id), nombre, descripcion, precio });
+  db.prepare('UPDATE carros SET marca=?, modelo=?, precio=? WHERE id=?')
+    .run(marca, modelo || '', precio, id);
+  res.json({ id: Number(id), marca, modelo, precio });
 });
-app.delete('/api/productos/:id', (req, res) => {
+app.delete('/api/carros/:id', (req, res) => {
   const { id } = req.params;
-  if (!db.prepare('SELECT id FROM productos WHERE id = ?').get(id))
+  if (!db.prepare('SELECT id FROM carros WHERE id = ?').get(id))
     return res.status(404).json({ error: 'No encontrado.' });
-  db.prepare('DELETE FROM productos WHERE id = ?').run(id);
+  db.prepare('DELETE FROM carros WHERE id = ?').run(id);
   res.json({ mensaje: 'Eliminado correctamente.' });
 });
 
