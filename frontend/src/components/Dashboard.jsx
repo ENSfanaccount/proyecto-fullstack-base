@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_URL    = '/api/productos';
-const ENTIDAD    = 'Producto';
-const ENTIDAD_PL = 'Productos';
-const FORM_INICIAL = { nombre: '', descripcion: '', precio: '' };
+const API_URL    = '/api/carros';
+const ENTIDAD    = 'Carro';
+const ENTIDAD_PL = 'Carros';
+const FORM_INICIAL = { marca: '', modelo: '', precio: '' };
 
 function Dashboard({ usuario, onLogout }) {
   const [registros, setRegistros]   = useState([]);
@@ -27,13 +27,18 @@ function Dashboard({ usuario, onLogout }) {
   const handleEditar  = r => { setEditandoId(r.id); setFormulario({ ...r }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   const handleGuardar = async (e) => {
-    e.preventDefault(); setError('');
+    e.preventDefault();
+    setError('');
     try {
       editandoId
-        ? await axios.put(`${API_URL}/${editandoId}`, formulario)
-        : await axios.post(API_URL, formulario);
-      handleCancelar(); cargarRegistros();
-    } catch (err) { setError(err.response?.data?.error || 'Error al guardar.'); }
+        ? await axios.put(`${API_URL}/${editandoId}`, { ...formulario, precio: Number(formulario.precio) })
+        : await axios.post(API_URL, { ...formulario, precio: Number(formulario.precio) });
+      handleCancelar();
+      cargarRegistros();
+    } catch (err) {
+      console.log(err.response?.data);
+      setError(err.response?.data?.error || 'Error al guardar.');
+    }
   };
 
   const handleEliminar = async (id) => {
@@ -57,12 +62,19 @@ function Dashboard({ usuario, onLogout }) {
       <div style={{ border: '1px solid #ccc', padding: '20px', borderRadius: '8px', marginBottom: '30px' }}>
         <h3>{editandoId ? `✏️ Editar ${ENTIDAD}` : `➕ Nuevo ${ENTIDAD}`}</h3>
         <form onSubmit={handleGuardar}>
-          {[['nombre','Nombre','text','Nombre del producto',true],['descripcion','Descripción','text','Descripción opcional',false],['precio','Precio','number','0.00',true]].map(([name, label, type, ph, req]) => (
+          {[['marca','Marca','text','Modelo del vehiculo',true],['modelo','Modelo','text',' opcional',false],['precio','Precio','number','0.00',true]].map(([name, label, type, ph, req]) => (
             <div key={name} style={{ marginBottom: '12px' }}>
               <label>{label}:</label><br />
-              <input name={name} type={type} step={name==='precio'?'0.01':undefined} value={formulario[name]}
-                onChange={handleChange} placeholder={ph} required={req}
-                style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }} />
+              <input
+                name={name}
+                type={type}
+                step={name === 'precio' ? '0.01' : undefined}
+                value={formulario[name]}
+                onChange={handleChange}
+                placeholder={ph}
+                required={req}
+                style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+              />
             </div>
           ))}
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -77,24 +89,29 @@ function Dashboard({ usuario, onLogout }) {
       <h3>📋 Lista de {ENTIDAD_PL}</h3>
       {cargando ? <p>Cargando...</p> : registros.length === 0 ? <p style={{ color: '#888' }}>Sin registros todavía.</p> : (
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr style={{ backgroundColor: '#343a40', color: 'white' }}>
-            {['ID','Nombre','Descripción','Precio','Acciones'].map(h => <th key={h} style={th}>{h}</th>)}
-          </tr></thead>
-          <tbody>{registros.map((r, i) => (
-            <tr key={r.id} style={{ backgroundColor: i % 2 === 0 ? '#f9f9f9' : 'white' }}>
-              <td style={td}>{r.id}</td>
-              <td style={td}>{r.nombre}</td>
-              <td style={td}>{r.descripcion}</td>
-              <td style={td}>${Number(r.precio).toFixed(2)}</td>
-              <td style={td}>
-                <button onClick={() => handleEditar(r)} style={{ marginRight: '8px', padding: '5px 10px', backgroundColor: '#ffc107', border: 'none', borderRadius: '3px', cursor: 'pointer' }}>✏️ Editar</button>
-                <button onClick={() => handleEliminar(r.id)} style={{ padding: '5px 10px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '3px', cursor: 'pointer' }}>🗑️ Eliminar</button>
-              </td>
+          <thead>
+            <tr style={{ backgroundColor: '#343a40', color: 'white' }}>
+              {['ID','Marca','Modelo','Precio','Acciones'].map(h => <th key={h} style={th}>{h}</th>)}
             </tr>
-          ))}</tbody>
+          </thead>
+          <tbody>
+            {registros.map((r, i) => (
+              <tr key={r.id} style={{ backgroundColor: i % 2 === 0 ? '#f9f9f9' : 'white' }}>
+                <td style={td}>{r.id}</td>
+                <td style={td}>{r.marca}</td>
+                <td style={td}>{r.modelo}</td>
+                <td style={td}>${Number(r.precio).toFixed(2)}</td>
+                <td style={td}>
+                  <button onClick={() => handleEditar(r)} style={{ marginRight: '8px', padding: '5px 10px', backgroundColor: '#ffc107', border: 'none', borderRadius: '3px', cursor: 'pointer' }}>✏️ Editar</button>
+                  <button onClick={() => handleEliminar(r.id)} style={{ padding: '5px 10px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '3px', cursor: 'pointer' }}>🗑️ Eliminar</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       )}
     </div>
   );
 }
+
 export default Dashboard;
