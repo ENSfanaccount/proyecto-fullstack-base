@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const API_URL    = '/api/productos';
-const ENTIDAD    = 'Producto';
-const ENTIDAD_PL = 'Productos';
-const FORM_INICIAL = { nombre: '', descripcion: '', precio: '' };
+const ENTIDAD    = 'miel';
+const ENTIDAD_PL = 'leche';
+const FORM_INICIAL = { miel: '', leche: '', precio: '' };
 
 function Dashboard({ usuario, onLogout }) {
   const [registros, setRegistros]   = useState([]);
@@ -57,7 +57,7 @@ function Dashboard({ usuario, onLogout }) {
       <div style={{ border: '1px solid #ccc', padding: '20px', borderRadius: '8px', marginBottom: '30px' }}>
         <h3>{editandoId ? `✏️ Editar ${ENTIDAD}` : `➕ Nuevo ${ENTIDAD}`}</h3>
         <form onSubmit={handleGuardar}>
-          {[['nombre','Nombre','text','Nombre del producto',true],['descripcion','Descripción','text','Descripción opcional',false],['precio','Precio','number','0.00',true]].map(([name, label, type, ph, req]) => (
+          {[['miel','Miel','text','Nombre del producto',true],['leche','Leche','text','Leche opcional',false],['precio','Precio','number','0.00',true]].map(([name, label, type, ph, req]) => (
             <div key={name} style={{ marginBottom: '12px' }}>
               <label>{label}:</label><br />
               <input name={name} type={type} step={name==='precio'?'0.01':undefined} value={formulario[name]}
@@ -78,13 +78,13 @@ function Dashboard({ usuario, onLogout }) {
       {cargando ? <p>Cargando...</p> : registros.length === 0 ? <p style={{ color: '#888' }}>Sin registros todavía.</p> : (
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr style={{ backgroundColor: '#343a40', color: 'white' }}>
-            {['ID','Nombre','Descripción','Precio','Acciones'].map(h => <th key={h} style={th}>{h}</th>)}
+            {['ID','Miel','Leche','Precio','Acciones'].map(h => <th key={h} style={th}>{h}</th>)}
           </tr></thead>
           <tbody>{registros.map((r, i) => (
             <tr key={r.id} style={{ backgroundColor: i % 2 === 0 ? '#f9f9f9' : 'white' }}>
               <td style={td}>{r.id}</td>
-              <td style={td}>{r.nombre}</td>
-              <td style={td}>{r.descripcion}</td>
+              <td style={td}>{r.miel}</td>
+              <td style={td}>{r.leche}</td>
               <td style={td}>${Number(r.precio).toFixed(2)}</td>
               <td style={td}>
                 <button onClick={() => handleEditar(r)} style={{ marginRight: '8px', padding: '5px 10px', backgroundColor: '#ffc107', border: 'none', borderRadius: '3px', cursor: 'pointer' }}>✏️ Editar</button>

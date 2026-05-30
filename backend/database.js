@@ -16,14 +16,14 @@ function inicializarDB() {
   const count = db.prepare('SELECT COUNT(*) as total FROM usuarios').get();
   if (count.total === 0) {
     db.prepare("INSERT INTO usuarios (usuario, password) VALUES (?, ?)")
-      .run('admin', '1234');
+      .run('Casta' ,'Venado07');
   }
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS productos (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      nombre      TEXT    NOT NULL,
-      descripcion TEXT,
+      miel      TEXT    NOT NULL,
+      leche TEXT,
       precio      REAL    NOT NULL
     );
   `);
